@@ -48,12 +48,13 @@ public class Aura implements ClientModInitializer {
     public static final Module COOLDOWNS = new Module("CooldownsHUD", 0);
     public static final Module POSITION = new Module("Position", 0);
     public static final Module CHINA = new Module("ChinaHat", 0);
+    public static final Module WINTER = new Module("Winter", 0);
     public static final List<Module> MODULES = List.of(HUD,
             TARGET_HUD, TARGET_ESP, ARMOR, CIRCLES, TRAILS,
             HIT, DAMAGE, KEYS, EFFECTS, TOTEMS, EAT, RESPAWN, SCROLLER,
             HANDS, TRAJECTORY, NIGHT, SUNSET, CLEAR, RAIN, RECONNECT,
             ZOOM, BRIGHT, SATURATION, DEATH, SOUND, CROSS, LEAVE, STREAMER, HOTKEYS,
-            BOXES, COOLDOWNS, POSITION, CHINA);
+            BOXES, COOLDOWNS, POSITION, CHINA, WINTER);
     private static boolean menuWasDown;
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("aura.properties");
 
@@ -72,6 +73,7 @@ public class Aura implements ClientModInitializer {
     }
 
     private static void tick(MinecraftClient mc) {
+        if (mc.currentScreen instanceof net.minecraft.client.gui.screen.TitleScreen) mc.setScreen(new AuraTitleScreen());
         boolean free = mc.currentScreen == null && mc.player != null;
         for (Module m : MODULES) {
             boolean d = down(mc, m.key);
@@ -118,6 +120,11 @@ public class Aura implements ClientModInitializer {
     private static void drawHud(DrawContext ctx) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null) return;
+        if (WINTER.on) {
+            int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+            ctx.fillGradient(0, 0, w, h / 6, 0x50CFE8FF, 0x00CFE8FF);
+            ctx.fillGradient(0, h - h / 6, w, h, 0x00CFE8FF, 0x50CFE8FF);
+        }
         Visuals.draw(ctx, mc);
         Extra.draw(ctx, mc);
         More.draw(ctx, mc);

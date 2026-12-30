@@ -26,7 +26,19 @@ class World {
             mc.world.setRainGradient(oldRain);
             weatherChanged = false;
         }
+        if (Aura.WINTER.on) snow(mc);
         if (Aura.TRAJECTORY.on && age % 4 == 0) trajectory(mc);
+    }
+
+    private static void snow(MinecraftClient mc) {
+        var p = mc.player;
+        for (int i = 0; i < 12; i++) {
+            double x = p.getX() + (Math.random() - 0.5) * 24;
+            double y = p.getY() + 2 + Math.random() * 6;
+            double z = p.getZ() + (Math.random() - 0.5) * 24;
+            if (!mc.world.isSkyVisible(net.minecraft.util.math.BlockPos.ofFloored(x, y, z))) continue;
+            mc.world.addParticleClient(net.minecraft.particle.ParticleTypes.SNOWFLAKE, x, y, z, 0, -0.05, 0);
+        }
     }
 
     private static void trajectory(MinecraftClient mc) {
